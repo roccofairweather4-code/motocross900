@@ -1,27 +1,85 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MX Motocross</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:ital,wght@1,700&family=Roboto:wght@400;500&display=swap">
-<style>
-:root { --bg: #080b13; --fg: #e9ecf3; --muted: #8e97ad; --lime: #d7ff1f; --line: #1c2333; color-scheme: dark;
-  --display: "Roboto Condensed", "Arial Narrow", sans-serif; --body: "Roboto", system-ui, sans-serif; }
-html, body { height: 100%; }
-body { background: var(--bg); color: var(--fg); font-family: var(--body); display: grid; place-items: center;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-main { max-width: 34rem; display: grid; gap: 1.25rem; padding-block: 2rem; }
-h1 { font: italic 700 clamp(2.6rem, 9vw, 4.2rem)/0.95 var(--display); letter-spacing: 0.01em; margin: 0; text-transform: uppercase; text-wrap: balance; }
-h1 span { color: var(--lime); }
-p { margin: 0; color: var(--muted); line-height: 1.55; }
-.status { display: flex; align-items: center; gap: 0.75rem; border: 1px solid var(--line); padding: 0.9rem 1rem; color: var(--fg); }
-.dot { width: 10px; height: 10px; background: var(--lime); transform: skewX(-12deg); animation: blink 1.2s steps(2) infinite; flex: none; }
-@keyframes blink { 50% { opacity: 0.25; } }
-@media (prefers-reduced-motion: reduce) { .dot { animation: none; } }
-</style>
-</head><body><main>
-  <h1>MX <span>motocross</span> sim</h1>
-  <div class="status"><div class="dot"></div><strong>The game build is uploading.</strong></div>
-  <p>Stark Varg MX1, Stark Varg SM and Talaria Komodo MX on Switchback, Blen Nelen, Bluebud, Sorel Point and Sundown. Refresh this page in a few minutes and the game loads here.</p>
-</main>
-
-</body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="/">
+  <title>MX · Motocross simulator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <meta name="description" content="MX: motocross simulator in your browser. Built with Unity.">
+  <style>
+    html, body { margin: 0; height: 100%; background: #080b13; overflow: hidden; }
+    #mx-root { position: fixed; inset: 0; }
+    #unity-canvas { width: 100%; height: 100%; display: block; background: #080b13; outline: none; touch-action: none; }
+    #mx-loader { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center;
+      font-family: "Arial Narrow", "Roboto Condensed", system-ui, sans-serif; color: #eaeef6; background: #080b13;
+      background-image: repeating-linear-gradient(0deg, rgba(255,255,255,.03) 0 1px, transparent 1px 2px); }
+    #mx-loader .col { width: 600px; max-width: 90vw; }
+    #mx-loader .mx { font-size: 128px; font-weight: 800; font-style: italic; color: #d7ff1f; letter-spacing: -3px; line-height: .9; }
+    #mx-loader .tag { font-size: 14px; letter-spacing: 3.6px; font-weight: 700; color: rgba(234,238,246,.82); margin: 6px 0 40px; }
+    #mx-loader .bar { height: 4px; background: rgba(255,255,255,.08); }
+    #mx-loader .fill { width: 0; height: 100%; background: #d7ff1f; transition: width .2s; }
+    #mx-loader .txt { margin-top: 12px; letter-spacing: 3px; font-size: 13px; font-weight: 700; color: #8e97ad; display: flex; justify-content: space-between; }
+    #mx-loader .txt b { color: #d7ff1f; }
+  </style>
+  <script>
+    // Service endpoints. "" = the server that hosts this page. Public regions show as available only if they answer.
+    window.MX_CONFIG = {
+      api: '',
+      regions: [
+        { id: 'local', name: 'This server', http: '', ws: '' },
+        { id: 'eu', name: 'Europe (Amsterdam)', http: 'https://eu.mx-remake.invalid', ws: 'wss://eu.mx-remake.invalid/ws' },
+        { id: 'us', name: 'US East (Virginia)', http: 'https://us.mx-remake.invalid', ws: 'wss://us.mx-remake.invalid/ws' },
+        { id: 'asia', name: 'Asia (Singapore)', http: 'https://asia.mx-remake.invalid', ws: 'wss://asia.mx-remake.invalid/ws' }
+      ]
+    };
+  </script>
+</head>
+<body>
+  <div id="mx-root"><canvas id="unity-canvas" tabindex="-1"></canvas></div>
+  <div id="mx-loader">
+    <div class="col">
+      <div class="mx">MX</div>
+      <div class="tag">MOTOCROSS SIMULATOR · IN YOUR BROWSER</div>
+      <div class="bar"><div class="fill" id="mx-fill"></div></div>
+      <div class="txt"><span id="mx-txt">LOADING THE SIMULATOR</span><b id="mx-pct">0%</b></div>
+    </div>
+  </div>
+  <script src="Build/web.loader.js"></script>
+  <script>
+    (function () {
+      // keys the game owns must not scroll the page; release nothing to the browser while riding
+      var owned = { Space: 1, ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1, Tab: 1, Backquote: 1 };
+      function typing(e) { var t = e.target; return t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable); }
+      window.addEventListener('keydown', function (e) { if (owned[e.code] && !typing(e)) e.preventDefault(); }, { passive: false });
+      window.addEventListener('wheel', function (e) { if (e.target.id === 'unity-canvas') e.preventDefault(); }, { passive: false });
+      window.addEventListener('contextmenu', function (e) { if (e.target.id === 'unity-canvas') e.preventDefault(); });
+      window.addEventListener('mousedown', function (e) { if (e.button === 1) e.preventDefault(); }); // no autoscroll on middle-drag look
+      var canvas = document.getElementById('unity-canvas');
+      var cfg = {
+        dataUrl: 'Build/web.data.unityweb',
+        frameworkUrl: 'Build/web.framework.js.unityweb',
+        codeUrl: 'Build/web.wasm.unityweb',
+        streamingAssetsUrl: 'StreamingAssets',
+        companyName: 'MX Remake', productName: 'MX', productVersion: '0.1.0',
+        matchWebGLToCanvasSize: true,
+        devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2)
+      };
+      var fill = document.getElementById('mx-fill'), pct = document.getElementById('mx-pct'), txt = document.getElementById('mx-txt');
+      createUnityInstance(canvas, cfg, function (p) {
+        fill.style.width = (p * 100).toFixed(1) + '%'; pct.textContent = Math.round(p * 100) + '%';
+        if (p > 0.9) txt.textContent = 'STARTING THE ENGINE';
+      }).then(function (inst) {
+        window.mxUnity = inst;
+        canvas.focus();
+        setTimeout(function () { var l = document.getElementById('mx-loader'); if (l) l.remove(); }, 250);
+      }).catch(function (err) {
+        txt.textContent = 'COULD NOT START: ' + err;
+        if (!window.WebGL2RenderingContext) txt.textContent = 'THIS BROWSER HAS NO WEBGL 2';
+      });
+      // back/forward between deep links (/ride/<track>, /room/<code>, /rooms, /leaderboards)
+      window.addEventListener('popstate', function () { if (window.mxUnity) window.mxUnity.SendMessage('MX Game', 'Route', location.pathname); });
+      window.mxOnUnityReady = function () { canvas.focus(); };
+    })();
+  </script>
+</body>
+</html>

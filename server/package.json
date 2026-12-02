@@ -1,0 +1,14 @@
+{
+  "name": "mx-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Backend for the browser motocross game: Unity Web hosting, REST API, WebSocket rooms. No dependencies.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

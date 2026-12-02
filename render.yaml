@@ -1,0 +1,20 @@
+# One free Render web service hosts the whole game: the Unity Web build (repo root) plus the
+# rooms/leaderboard API and the WebSocket races. New > Blueprint > pick this repo.
+services:
+  - type: web
+    name: motocross900
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: "true"
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: WEB_DIR
+        value: ..
+      - key: REGION
+        value: online
+      - key: REGION_NAME
+        value: Online
+      - key: TRUST_PROXY
+        value: "1"
