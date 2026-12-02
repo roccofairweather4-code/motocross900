@@ -2,7 +2,6 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <base href="/">
   <title>MX · Motocross simulator</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
   <meta name="description" content="MX: motocross simulator in your browser. Built with Unity.">
@@ -23,6 +22,8 @@
   </style>
   <script>
     // Service endpoints. "" = the server that hosts this page. Public regions show as available only if they answer.
+    // where the site lives: "/" on the game server, "/<repo>/" on GitHub Pages
+    window.MX_BASE = /github\.io$/.test(location.hostname) ? '/' + location.pathname.split('/')[1] + '/' : '/';
     window.MX_CONFIG = {
       api: '',
       regions: [
@@ -77,7 +78,7 @@
         if (!window.WebGL2RenderingContext) txt.textContent = 'THIS BROWSER HAS NO WEBGL 2';
       });
       // back/forward between deep links (/ride/<track>, /room/<code>, /rooms, /leaderboards)
-      window.addEventListener('popstate', function () { if (window.mxUnity) window.mxUnity.SendMessage('MX Game', 'Route', location.pathname); });
+      window.addEventListener('popstate', function () { var p = location.pathname, b = window.MX_BASE || '/'; if (p.indexOf(b) === 0) p = '/' + p.substring(b.length); if (window.mxUnity) window.mxUnity.SendMessage('MX Game', 'Route', p); });
       window.mxOnUnityReady = function () { canvas.focus(); };
     })();
   </script>
