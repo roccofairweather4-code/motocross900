@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MX Motocross</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:ital,wght@1,700&family=Roboto:wght@400;500&display=swap">
+<style>
+:root { --bg: #080b13; --fg: #e9ecf3; --muted: #8e97ad; --lime: #d7ff1f; --line: #1c2333; color-scheme: dark;
+  --display: "Roboto Condensed", "Arial Narrow", sans-serif; --body: "Roboto", system-ui, sans-serif; }
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); display: grid; place-items: center;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+main { max-width: 34rem; display: grid; gap: 1.25rem; padding-block: 2rem; }
+h1 { font: italic 700 clamp(2.6rem, 9vw, 4.2rem)/0.95 var(--display); letter-spacing: 0.01em; margin: 0; text-transform: uppercase; text-wrap: balance; }
+h1 span { color: var(--lime); }
+p { margin: 0; color: var(--muted); line-height: 1.55; }
+.status { display: flex; align-items: center; gap: 0.75rem; border: 1px solid var(--line); padding: 0.9rem 1rem; color: var(--fg); }
+.dot { width: 10px; height: 10px; background: var(--lime); transform: skewX(-12deg); animation: blink 1.2s steps(2) infinite; flex: none; }
+@keyframes blink { 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .dot { animation: none; } }
+</style>
+</head><body><main>
+  <h1>MX <span>motocross</span> sim</h1>
+  <div class="status"><div class="dot"></div><strong>The game build is uploading.</strong></div>
+  <p>Stark Varg MX1, Stark Varg SM and Talaria Komodo MX on Switchback, Blen Nelen, Bluebud, Sorel Point and Sundown. Refresh this page in a few minutes and the game loads here.</p>
+</main>
+
+</body></html>
