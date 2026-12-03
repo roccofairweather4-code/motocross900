@@ -13,7 +13,7 @@
       font-family: "Arial Narrow", "Roboto Condensed", system-ui, sans-serif; color: #eaeef6; background: #080b13;
       background-image: repeating-linear-gradient(0deg, rgba(255,255,255,.03) 0 1px, transparent 1px 2px); }
     #mx-loader .col { width: 600px; max-width: 90vw; }
-    #mx-loader .mx { font-size: 128px; font-weight: 800; font-style: italic; color: #d7ff1f; letter-spacing: -3px; line-height: .9; }
+    #mx-loader .mx { font-size: 84px; font-weight: 800; font-style: italic; color: #d7ff1f; letter-spacing: -3px; line-height: .9; }
     #mx-loader .tag { font-size: 14px; letter-spacing: 3.6px; font-weight: 700; color: rgba(234,238,246,.82); margin: 6px 0 40px; }
     #mx-loader .bar { height: 4px; background: rgba(255,255,255,.08); }
     #mx-loader .fill { width: 0; height: 100%; background: #d7ff1f; transition: width .2s; }
@@ -24,14 +24,11 @@
     // Service endpoints. "" = the server that hosts this page. Public regions show as available only if they answer.
     // where the site lives: "/" on the game server, "/<repo>/" on GitHub Pages
     window.MX_BASE = /github\.io$/.test(location.hostname) ? '/' + location.pathname.split('/')[1] + '/' : '/';
+    // the rideout server (rooms for up to 20 riders); on a local test server the page's own origin
+    window.MX_RIDEOUT = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? '' : 'https://wheeliecity-rideout.onrender.com';
     window.MX_CONFIG = {
-      api: '',
-      regions: [
-        { id: 'local', name: 'This server', http: '', ws: '' },
-        { id: 'eu', name: 'Europe (Amsterdam)', http: 'https://eu.mx-remake.invalid', ws: 'wss://eu.mx-remake.invalid/ws' },
-        { id: 'us', name: 'US East (Virginia)', http: 'https://us.mx-remake.invalid', ws: 'wss://us.mx-remake.invalid/ws' },
-        { id: 'asia', name: 'Asia (Singapore)', http: 'https://asia.mx-remake.invalid', ws: 'wss://asia.mx-remake.invalid/ws' }
-      ]
+      api: window.MX_RIDEOUT,
+      regions: [ { id: 'global', name: 'Rideout server', http: window.MX_RIDEOUT, ws: '' } ]
     };
   </script>
 </head>
@@ -39,10 +36,10 @@
   <div id="mx-root"><canvas id="unity-canvas" tabindex="-1"></canvas></div>
   <div id="mx-loader">
     <div class="col">
-      <div class="mx">MX</div>
-      <div class="tag">MOTOCROSS SIMULATOR · IN YOUR BROWSER</div>
+      <div class="mx">WHEELIE CITY</div>
+      <div class="tag">STREET WHEELIE SIMULATOR · IN YOUR BROWSER</div>
       <div class="bar"><div class="fill" id="mx-fill"></div></div>
-      <div class="txt"><span id="mx-txt">LOADING THE SIMULATOR</span><b id="mx-pct">0%</b></div>
+      <div class="txt"><span id="mx-txt">LOADING THE CITY</span><b id="mx-pct">0%</b></div>
     </div>
   </div>
   <script src="Build/web.loader.js"></script>
